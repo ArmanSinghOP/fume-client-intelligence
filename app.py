@@ -9,6 +9,20 @@ import pandas as pd
 import streamlit as st
 from langgraph.types import Command
 
+# Explicitly pull from Streamlit secrets if present, and mirror into os.environ
+# ourselves rather than relying only on Streamlit's automatic root-level mirroring.
+if "OPENAI_API_KEY" in st.secrets:
+    os.environ["OPENAI_API_KEY"] = st.secrets["OPENAI_API_KEY"]
+
+if not os.environ.get("OPENAI_API_KEY"):
+    st.error(
+        "OPENAI_API_KEY is not set. On Streamlit Cloud: Settings → Secrets, and add "
+        "it as a root-level key: OPENAI_API_KEY = \"sk-...\" (no section brackets). "
+        "Locally: add it to your .env file."
+    )
+    st.stop()
+
+# now safe to import
 from graph.build_graph import build_graph
 from schemas.output_schema import ClientIntelligenceReport
 
